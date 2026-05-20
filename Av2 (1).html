@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmobiliaria Alegría | Tu hogar en Torrevieja (Prototipo Funcional)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .hero-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        /* Transición suave para ocultar/mostrar tarjetas */
+        .property-card {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <div class="bg-orange-500 p-2 rounded-xl text-white shadow-md shadow-orange-500/20">
+                        <i class="fa-solid fa-house-sun text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-slate-900">Alegría<span class="text-orange-500">.</span></span>
+                </div>
+                
+                <div class="hidden lg:flex space-x-8 items-center">
+                    <a href="#" class="text-slate-600 hover:text-orange-500 font-medium transition">Comprar</a>
+                    <a href="#" class="text-slate-600 hover:text-orange-500 font-medium transition">Alquilar</a>
+                    <a href="#" class="text-slate-600 hover:text-orange-500 font-medium transition">Vender tu Casa</a>
+                    <a href="#nosotros" class="text-slate-600 hover:text-orange-500 font-medium transition">Nosotros</a>
+                    <button class="bg-slate-900 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-slate-800 transition shadow-lg shadow-slate-900/10">Contactar</button>
+                </div>
+                
+                <div class="lg:hidden flex items-center">
+                    <button class="text-slate-600 hover:text-orange-500 text-2xl focus:outline-none">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-bg min-h-screen flex flex-col justify-center items-center relative pt-32 pb-16 px-4">
+        <div class="text-center mb-10 max-w-3xl mt-8">
+            <span class="bg-orange-500/20 text-orange-300 text-xs font-bold tracking-widest uppercase px-3 py-1 rounded-full inline-block mb-4 backdrop-blur-sm">Líderes en Torrevieja & Costa Blanca</span>
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 drop-shadow-md leading-tight">Encuentra tu rincón perfecto bajo el sol</h1>
+            <p class="text-lg md:text-xl text-slate-200 drop-shadow-sm font-light">Apartamentos de playa, villas de lujo y oportunidades exclusivas a tu alcance.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-2xl w-full max-w-4xl mx-auto border border-slate-100">
+            
+            <div class="flex gap-4 mb-4 border-b border-slate-100 pb-3 overflow-x-auto" id="search-tabs">
+                <button type="button" onclick="setMode('venta', this)" class="tab-btn text-slate-900 font-bold border-b-2 border-orange-500 pb-2 px-2 transition whitespace-nowrap">Comprar</button>
+                <button type="button" onclick="setMode('alquiler', this)" class="tab-btn text-slate-400 font-semibold hover:text-slate-900 pb-2 px-2 transition whitespace-nowrap border-b-2 border-transparent">Alquilar</button>
+                <button type="button" onclick="setMode('obra-nueva', this)" class="tab-btn text-slate-400 font-semibold hover:text-slate-900 pb-2 px-2 transition whitespace-nowrap border-b-2 border-transparent">Obra Nueva</button>
+            </div>
+            
+            <form id="search-form" class="grid grid-cols-1 md:grid-cols-4 gap-4" onsubmit="filtrarPropiedades(event)">
+                <div class="relative">
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">¿Dónde?</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-location-dot absolute left-3 top-3.5 text-slate-400"></i>
+                        <input type="text" id="search-location" placeholder="Playa del Cura, La Mata, Centro..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-orange-500 transition text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Tipo</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-house absolute left-3 top-3.5 text-slate-400"></i>
+                        <select id="search-type" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-orange-500 appearance-none text-sm text-slate-600">
+                            <option value="todos">Todos los tipos</option>
+                            <option value="apartamento">Apartamento</option>
+                            <option value="chalet">Chalet/Villa</option>
+                            <option value="atico">Ático</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Presupuesto</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-euro-sign absolute left-3 top-3.5 text-slate-400"></i>
+                        <input type="number" id="search-price" placeholder="Precio Máximo" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm">
+                    </div>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30">
+                        <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center border-t border-slate-50 pt-3 gap-2">
+                <span class="text-xs text-slate-400"><i class="fa-solid fa-fire text-orange-500 mr-1"></i> <span id="property-count">6</span> propiedades coinciden</span>
+                <button type="button" onclick="limpiarFiltros()" class="text-xs text-slate-900 font-semibold hover:underline flex items-center gap-1"><i class="fa-solid fa-rotate-left"></i> Limpiar Búsqueda</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="catalogo" class="max-w-7xl mx-auto py-20 px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
+            <div>
+                <span class="text-orange-500 text-sm font-bold uppercase tracking-wider">Catálogo Actualizado</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-1">Propiedades en Torrevieja</h2>
+            </div>
+            <span id="current-mode-label" class="text-slate-500 font-semibold mt-4 md:mt-0 flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg">Mostrando: Venta</span>
+        </div>
+
+        <div id="no-results" class="hidden text-center py-12 bg-slate-50 rounded-2xl border border-slate-100 mb-8">
+            <i class="fa-solid fa-house-crack text-5xl text-slate-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-slate-900">No encontramos propiedades</h3>
+            <p class="text-slate-500 mt-2">No hay resultados para esta búsqueda o modalidad.</p>
+            <button onclick="limpiarFiltros()" class="mt-4 bg-orange-500 text-white px-6 py-2 rounded-xl font-semibold hover:bg-orange-600 transition">Ver todas las modalidades</button>
+        </div>
+
+        <div id="properties-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="venta" data-location="los balcones" data-type="chalet" data-price="320000">
+                <div class="relative h-64 overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-white/95 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl z-10 flex items-center gap-1.5 shadow-sm backdrop-blur-sm">
+                        <i class="fa-solid fa-vr-cardboard text-orange-500 animate-pulse"></i> TOUR VIRTUAL
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Chalet Los Balcones" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-orange-50 text-orange-600 px-2.5 py-1 rounded-md">Venta</span>
+                            <div class="text-orange-500 font-bold text-2xl">320.000 €</div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Chalet Independiente</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> Los Balcones, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 4 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 3 Baños</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 180 m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="venta" data-location="playa del cura" data-type="atico" data-price="195000">
+                <div class="relative h-64 overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-orange-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl z-10 shadow-md tracking-wider">
+                        EXCLUSIVA
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Ático Playa del Cura" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-orange-50 text-orange-600 px-2.5 py-1 rounded-md">Venta</span>
+                            <div class="text-orange-500 font-bold text-2xl">195.000 €</div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Ático Vista al Mar</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> Playa del Cura, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 2 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 1 Baño</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 75 m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="obra-nueva" data-location="la mata" data-type="apartamento" data-price="245000">
+                <div class="relative h-64 overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl z-10 shadow-md tracking-wider">
+                        OBRA NUEVA
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Apartamento La Mata" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md">Proyecto</span>
+                            <div class="text-orange-500 font-bold text-2xl">Desde 245.000 €</div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Residencial Alegria Sea</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> La Mata, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 3 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 2 Baños</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 92 m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="alquiler" data-location="centro" data-type="apartamento" data-price="850">
+                <div class="relative h-64 overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl z-10 shadow-md tracking-wider">
+                        LARGA TEMPORADA
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Apartamento Centro" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-purple-50 text-purple-600 px-2.5 py-1 rounded-md">Alquiler</span>
+                            <div class="text-orange-500 font-bold text-2xl">850 €<span class="text-sm text-slate-500 font-normal">/mes</span></div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Moderno Piso Céntrico</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> Centro, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 2 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 1 Baño</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 80 m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="obra-nueva" data-location="los balcones" data-type="chalet" data-price="490000">
+                <div class="relative h-64 overflow-hidden">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl z-10 shadow-md tracking-wider">
+                        OBRA NUEVA
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Villa Lujo" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md">Llaves en Mano</span>
+                            <div class="text-orange-500 font-bold text-2xl">490.000 €</div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Villa Minimalista Premium</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> Los Balcones, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 3 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 3 Baños</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 140 m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 group border border-slate-100 flex flex-col"
+                 data-mode="alquiler" data-location="la mata" data-type="atico" data-price="1200">
+                <div class="relative h-64 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Ático Alquiler" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold uppercase bg-purple-50 text-purple-600 px-2.5 py-1 rounded-md">Alquiler</span>
+                            <div class="text-orange-500 font-bold text-2xl">1.200 €<span class="text-sm text-slate-500 font-normal">/mes</span></div>
+                        </div>
+                        <h3 class="font-bold text-xl text-slate-900 mb-1 group-hover:text-orange-500 transition">Ático con Solárium Privado</h3>
+                        <p class="text-slate-400 text-sm mb-4"><i class="fa-solid fa-location-dot mr-1 text-slate-300"></i> La Mata, Torrevieja</p>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-4 text-slate-500 text-sm">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-slate-400"></i> 2 Hab</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-slate-400"></i> 2 Baños</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-slate-400"></i> 95 m²</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="nosotros" class="bg-white py-20 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-orange-500 text-sm font-bold uppercase tracking-wider">Conócenos</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-2">Más que una inmobiliaria</h2>
+                <p class="text-slate-500 mt-4 max-w-2xl mx-auto">Conectamos a personas con espacios, garantizando siempre tu tranquilidad en cada paso del proceso inmobiliario.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="flex flex-col items-center md:items-start text-center md:text-left group">
+                    <div class="bg-orange-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-orange-500 text-2xl group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Quiénes Somos</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Somos un equipo humano altamente cualificado, apasionado por el sector inmobiliario y afincado en Torrevieja. Conocemos el mercado de la Costa Blanca al detalle, lo que nos permite ser tu socio estratégico.</p>
+                </div>
+                <div class="flex flex-col items-center md:items-start text-center md:text-left group">
+                    <div class="bg-blue-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-blue-500 text-2xl group-hover:bg-blue-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+                        <i class="fa-solid fa-building-circle-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">A Qué Nos Dedicamos</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Nos especializamos en la compra, venta y alquiler de inmuebles de alto estándar. Cubrimos todo el ciclo de la transacción: búsqueda personalizada, valoración, gestión hipotecaria y servicios legales.</p>
+                </div>
+                <div class="flex flex-col items-center md:items-start text-center md:text-left group">
+                    <div class="bg-green-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-green-500 text-2xl group-hover:bg-green-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+                        <i class="fa-solid fa-handshake-angle"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Nuestra Ética</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Trabajamos bajo una premisa inquebrantable: honestidad absoluta y total transparencia. Sin letra pequeña. Defendemos los intereses de nuestros clientes basándonos en la empatía y la confianza mutua.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-4xl mx-auto py-24 px-4">
+        <div class="bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+            <div class="md:col-span-3">
+                <span class="text-orange-500 text-xs font-bold tracking-wider uppercase block mb-1">Herramientas Útiles</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6">Planifica tu Inversión</h2>
+                
+                <div class="space-y-5">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1 text-slate-600">
+                            <span>Precio de la Vivienda</span>
+                            <span class="font-semibold" id="label-precio">180.000 €</span>
+                        </div>
+                        <input type="range" id="range-precio" min="50000" max="1000000" step="5000" value="180000" class="w-full accent-orange-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1 text-slate-600">
+                            <span>Ahorro Aportado (Mín. 20%)</span>
+                            <span class="font-semibold" id="label-ahorro">40.000 €</span>
+                        </div>
+                        <input type="range" id="range-ahorro" min="10000" max="500000" step="5000" value="40000" class="w-full accent-orange-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1 text-slate-600">
+                            <span>Plazo de Amortización</span>
+                            <span class="font-semibold" id="label-anios">25 años</span>
+                        </div>
+                        <input type="range" id="range-anios" min="10" max="30" step="5" value="25" class="w-full accent-orange-500">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="md:col-span-2 bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center flex flex-col justify-center h-full">
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Cuota Estimada</p>
+                <div class="text-4xl font-extrabold text-slate-900 my-2" id="cuota-resultado">664 €<span class="text-sm font-normal text-slate-500">/mes</span></div>
+                <p class="text-[11px] text-slate-400 px-4">Calculado con interés fijo del 3.2%. No incluye gastos ni impuestos.</p>
+                <button class="mt-6 w-full bg-slate-900 text-white py-3 rounded-xl text-sm font-semibold hover:bg-slate-800 transition">Solicitar Estudio</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <div class="font-bold text-white text-lg">Inmobiliaria Alegría Torrevieja</div>
+                <p class="text-xs text-slate-500 mt-1">© 2026 Prototipo Funcional.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. LÓGICA DEL BUSCADOR MULTI-PESTAÑA ---
+        
+        // Estado global de la modalidad seleccionada (por defecto 'venta')
+        let currentMode = 'venta';
+
+        // Función para cambiar de pestaña
+        function setMode(mode, btnElement) {
+            currentMode = mode;
+            
+            // 1. Resetear el diseño de todas las pestañas
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.className = 'tab-btn text-slate-400 font-semibold hover:text-slate-900 pb-2 px-2 transition whitespace-nowrap border-b-2 border-transparent';
+            });
+            
+            // 2. Activar el diseño de la pestaña clickeada
+            btnElement.className = 'tab-btn text-slate-900 font-bold border-b-2 border-orange-500 pb-2 px-2 transition whitespace-nowrap';
+            
+            // 3. Actualizar la etiqueta visual del catálogo
+            const modeNames = {
+                'venta': 'Venta',
+                'alquiler': 'Alquiler',
+                'obra-nueva': 'Obra Nueva'
+            };
+            document.getElementById('current-mode-label').innerText = 'Mostrando: ' + modeNames[mode];
+
+            // 4. Disparar el filtro para actualizar las tarjetas inmediatamente
+            filtrarPropiedades(null, false); // false = no hacer scroll al hacer click en tab
+        }
+
+        function filtrarPropiedades(event, doScroll = true) {
+            if(event) event.preventDefault();
+            
+            const inputLocation = document.getElementById('search-location').value.toLowerCase().trim();
+            const inputType = document.getElementById('search-type').value;
+            const inputPriceRaw = document.getElementById('search-price').value;
+            const inputPrice = inputPriceRaw ? parseInt(inputPriceRaw) : Infinity;
+
+            const cards = document.querySelectorAll('.property-card');
+            let propertiesFound = 0;
+
+            cards.forEach(card => {
+                const cardMode = card.getAttribute('data-mode');
+                const cardLocation = card.getAttribute('data-location');
+                const cardType = card.getAttribute('data-type');
+                const cardPrice = parseInt(card.getAttribute('data-price'));
+
+                // Condicionales
+                const matchesMode = (cardMode === currentMode);
+                const matchesLocation = inputLocation === '' || cardLocation.includes(inputLocation);
+                const matchesType = inputType === 'todos' || cardType === inputType;
+                const matchesPrice = cardPrice <= inputPrice;
+
+                // Aplicar visibilidad
+                if (matchesMode && matchesLocation && matchesType && matchesPrice) {
+                    card.style.display = 'flex';
+                    setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 50);
+                    propertiesFound++;
+                } else {
+                    card.style.opacity = '0'; 
+                    card.style.transform = 'scale(0.95)';
+                    setTimeout(() => { card.style.display = 'none'; }, 300);
+                }
+            });
+
+            // Actualizar interfaz
+            const noResultsMsg = document.getElementById('no-results');
+            document.getElementById('property-count').innerText = propertiesFound;
+
+            if (propertiesFound === 0) {
+                setTimeout(() => { noResultsMsg.classList.remove('hidden'); }, 300);
+            } else {
+                noResultsMsg.classList.add('hidden');
+            }
+
+            // Scroll suave (Solo si venimos del botón "Buscar", no de las pestañas)
+            if (doScroll) {
+                document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('search-location').value = '';
+            document.getElementById('search-type').value = 'todos';
+            document.getElementById('search-price').value = '';
+            filtrarPropiedades(null, true);
+        }
+
+        // Ejecutar el filtro inicial para ocultar las que no son de "Venta" al cargar la web
+        document.addEventListener('DOMContentLoaded', () => {
+            filtrarPropiedades(null, false);
+        });
+
+        // --- 2. LÓGICA DE LA CALCULADORA ---
+        const rangePrecio = document.getElementById('range-precio');
+        const rangeAhorro = document.getElementById('range-ahorro');
+        const rangeAnios = document.getElementById('range-anios');
+
+        const labelPrecio = document.getElementById('label-precio');
+        const labelAhorro = document.getElementById('label-ahorro');
+        const labelAnios = document.getElementById('label-anios');
+        const cuotaResultado = document.getElementById('cuota-resultado');
+
+        function actualizarSimulacion() {
+            const precio = parseFloat(rangePrecio.value);
+            const ahorro = parseFloat(rangeAhorro.value);
+            const anios = parseInt(rangeAnios.value);
+
+            if (ahorro >= precio) {
+                rangeAhorro.value = precio * 0.2;
+                return actualizarSimulacion();
+            }
+
+            labelPrecio.innerText = precio.toLocaleString('es-ES') + " €";
+            labelAhorro.innerText = ahorro.toLocaleString('es-ES') + " €";
+            labelAnios.innerText = anios + " años";
+
+            const principal = precio - ahorro;
+            const interesAnual = 3.2; 
+            const interesMensual = interesAnual / 100 / 12;
+            const meses = anios * 12;
+
+            if (principal > 0 && meses > 0) {
+                const cuota = (principal * interesMensual) / (1 - Math.pow(1 + interesMensual, -meses));
+                cuotaResultado.innerHTML = Math.round(cuota).toLocaleString('es-ES') + ' €<span class="text-sm font-normal text-slate-500">/mes</span>';
+            } else {
+                cuotaResultado.innerHTML = '0 €';
+            }
+        }
+
+        rangePrecio.addEventListener('input', () => {
+            rangeAhorro.max = rangePrecio.value;
+            rangeAhorro.value = rangePrecio.value * 0.2;
+            actualizarSimulacion();
+        });
+        
+        rangeAhorro.addEventListener('input', actualizarSimulacion);
+        rangeAnios.addEventListener('input', actualizarSimulacion);
+
+        actualizarSimulacion();
+    </script>
+</body>
+</html>
